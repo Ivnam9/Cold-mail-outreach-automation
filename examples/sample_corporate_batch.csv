@@ -1,0 +1,89 @@
+send,name,email,subject,email_body,resume_path,timezone,company,domain,category,team_label,contact_title,outreach_status,contact_suitability
+no,Sam Example,sam.example@exampleperception.example,Internship Opportunities | Computer Vision & Perception | Example Institute,"Dear Sam Example,
+
+I hope you are doing well. My name is Jordan Rivera, a third-year B.Tech. Aerospace Engineering undergraduate at Example Institute of Technology, pursuing dual minors in Artificial Intelligence and Data Science and Computer Science.
+
+I have been following Example Perception Labs' work in embedded computer vision for industrial inspection. Running detection on edge hardware under a fixed per-frame budget is the exact constraint I spent last year designing against.
+
+I am writing to you about the Computer Vision & Perception team in particular, where I think my background would be most useful. I have shipped a perception stack on real hardware under a hard real-time budget, not just trained models offline. I built an OCR-to-LLM pipeline on EasyOCR and Qwen2.5-32B-Instruct with abstain-uncertainty routing, lifting answer accuracy 18% and cutting the hallucination penalty 40%, quantized to 4-bit NF4 to fit a single 48GB GPU. I wrote an N-dimensional reverse-mode automatic differentiation framework from scratch in C++ with Conv2D, MaxPool2D, Linear, SGD and CrossEntropyLoss plus MACs/FLOPs instrumentation, exposed to Python through pybind11.
+
+I will be joining Example Bank as a Summer Software Development Intern in 2027.
+
+I wanted to ask whether Example Perception Labs would consider taking me on as an intern with the Computer Vision & Perception team. I am available to join immediately, and if you think a different role or team would be a better fit for my background, I would be very glad to explore that instead.
+
+I have attached my resume for your reference, and my LinkedIn profile is below. Thank you for your time and consideration ,  I look forward to hearing from you.
+
+Warm regards,
+Jordan Rivera
+B.Tech. Aerospace Engineering, Example Institute of Technology
+Dual Minor in Data Science and Computer Science
+Example Institute Email: jordan.rivera@example.edu
+Email: jordan.rivera@example.com
+Phone: +1-555-010-0100
+LinkedIn: https://www.linkedin.com/in/example-profile/",./resumes/common_resume.pdf,Europe/Berlin,Example Perception Labs,AI_ML,Computer Vision & Perception,Computer Vision & Perception,Head of Perception,ready,preferred
+no,,careers@examplequant.example,Internship Opportunities | Quantitative Research | Example Institute,"Dear Team,
+
+I hope you are doing well. My name is Jordan Rivera, a third-year B.Tech. Aerospace Engineering undergraduate at Example Institute of Technology, pursuing dual minors in Artificial Intelligence and Data Science and Computer Science.
+
+I have been following Example Quant Partners' work in systematic factor and trend strategies. Your published note on evaluating strategies after transaction costs is the standard I tried to hold my own backtests to.
+
+I am writing to you about the Quantitative Research team in particular, where I think my background would be most useful. Every quantitative project I have run has been evaluated the way a desk would evaluate it: out-of-sample, after costs, against a named benchmark. I built a deep-RL algorithmic trading system on 2M+ NIFTY50 market data points using DDPG and DQN, reaching a 1.8 Sharpe ratio and beating ARIMA and LSTM baselines by 18% on risk-adjusted returns. I built a regime-switching portfolio optimizer that pairs a 3-state HMM classifier with convex optimization in CVXPY, improving out-of-sample Sharpe 1.4x against a 60/40 benchmark under 5 bps transaction costs and walk-forward validation with no lookahead bias.
+
+I am also preparing for CFA Level I (May 2027). I will be joining Example Bank as a Summer Software Development Intern in 2027.
+
+I wanted to ask whether Example Quant Partners would consider taking me on as an intern with the Quantitative Research team. I am available to join immediately, and if you think a different role or team would be a better fit for my background, I would be very glad to explore that instead.
+
+I have attached my resume for your reference, and my LinkedIn profile is below. Thank you for your time and consideration ,  I look forward to hearing from you.
+
+Warm regards,
+Jordan Rivera
+B.Tech. Aerospace Engineering, Example Institute of Technology
+Dual Minor in Data Science and Computer Science
+Example Institute Email: jordan.rivera@example.edu
+Email: jordan.rivera@example.com
+Phone: +1-555-010-0100
+LinkedIn: https://www.linkedin.com/in/example-profile/",./resumes/common_resume.pdf,Asia/Kolkata,Example Quant Partners,Finance,Quantitative & Systematic Asset Management,Quantitative Research,,ready,acceptable
+no,,info@examplecatchall.example,Internship Opportunities | AI/ML & Data Science | Example Institute,"Dear Team,
+
+I hope you are doing well. My name is Jordan Rivera, a third-year B.Tech. Aerospace Engineering undergraduate at Example Institute of Technology, pursuing dual minors in Artificial Intelligence and Data Science and Computer Science.
+
+I have been following Example Catchall Fintech's work in digital insurance distribution.
+
+I am writing to you about the AI/ML & Data Science team in particular, where I think my background would be most useful. My background is applied ML with an emphasis on shipping models that hold up under real latency and cost constraints rather than only on benchmarks. I built an OCR-to-LLM pipeline on EasyOCR and Qwen2.5-32B-Instruct with abstain-uncertainty routing, lifting answer accuracy 18% and cutting the hallucination penalty 40%, quantized to 4-bit NF4 to fit a single 48GB GPU. I built a deep-RL algorithmic trading system on 2M+ NIFTY50 market data points using DDPG and DQN, reaching a 1.8 Sharpe ratio and beating ARIMA and LSTM baselines by 18% on risk-adjusted returns.
+
+I will be joining Example Bank as a Summer Software Development Intern in 2027.
+
+I wanted to ask whether Example Catchall Fintech would consider taking me on as an intern with the AI/ML & Data Science team. I am available to join immediately, and if you think a different role or team would be a better fit for my background, I would be very glad to explore that instead.
+
+I have attached my resume for your reference, and my LinkedIn profile is below. Thank you for your time and consideration ,  I look forward to hearing from you.
+
+Warm regards,
+Jordan Rivera
+B.Tech. Aerospace Engineering, Example Institute of Technology
+Dual Minor in Data Science and Computer Science
+Example Institute Email: jordan.rivera@example.edu
+Email: jordan.rivera@example.com
+Phone: +1-555-010-0100
+LinkedIn: https://www.linkedin.com/in/example-profile/",./resumes/common_resume.pdf,Asia/Kolkata,Example Catchall Fintech,Fintech,InsurTech,AI/ML & Data Science,,hold,review_required
+no,Riya Example,riya@exampleflow.example,Internship Opportunities | Software Engineering & Platform | Example Institute,"Dear Riya Example,
+
+I hope you are doing well. My name is Jordan Rivera, a third-year B.Tech. Aerospace Engineering undergraduate at Example Institute of Technology, pursuing dual minors in Artificial Intelligence and Data Science and Computer Science.
+
+I have been following ExampleFlow's work in payment orchestration and acquirer routing. Your routing layer choosing between acquirers in real time is the kind of latency-sensitive decision system I have had to build before.
+
+I am writing to you about the Software Engineering & Platform team in particular, where I think my background would be most useful. I am comfortable in C++ and Python on performance-sensitive systems code, which is the part of payments and platform engineering I would most like to learn in production. I wrote an N-dimensional reverse-mode automatic differentiation framework from scratch in C++ with Conv2D, MaxPool2D, Linear, SGD and CrossEntropyLoss plus MACs/FLOPs instrumentation, exposed to Python through pybind11. I built a deep-RL algorithmic trading system on 2M+ NIFTY50 market data points using DDPG and DQN, reaching a 1.8 Sharpe ratio and beating ARIMA and LSTM baselines by 18% on risk-adjusted returns.
+
+I will be joining Example Bank as a Summer Software Development Intern in 2027.
+
+I wanted to ask whether ExampleFlow would consider taking me on as an intern with the Software Engineering & Platform team. I am available to join immediately, and if you think a different role or team would be a better fit for my background, I would be very glad to explore that instead.
+
+I have attached my resume for your reference, and my LinkedIn profile is below. Thank you for your time and consideration ,  I look forward to hearing from you.
+
+Warm regards,
+Jordan Rivera
+B.Tech. Aerospace Engineering, Example Institute of Technology
+Dual Minor in Data Science and Computer Science
+Example Institute Email: jordan.rivera@example.edu
+Email: jordan.rivera@example.com
+Phone: +1-555-010-0100
+LinkedIn: https://www.linkedin.com/in/example-profile/",./resumes/common_resume.pdf,Asia/Kolkata,ExampleFlow,Fintech,Payments & Cross-Border,Software Engineering & Platform,Co-founder & CTO,ready,preferred

@@ -47,6 +47,46 @@ generated CSV's `send/name/email/subject/email_body/resume_path/timezone` column
 Tuesday/Thursday recipient-local send window applies to both modes, and the per-batch sent-log
 dedup works identically either way.
 
+## Corporate internship outreach (a second campaign)
+
+The two modes above are both *research* outreach. `src/corporate/` is a separate campaign for
+**corporate internships** in Fintech / Finance / AI_ML — a different ask, written to a team
+inside a company rather than to a person about their own published work.
+
+It reuses this repo's infrastructure rather than forking it: `domain_classifier.score_bio()`
+does its fallback team matching, `scheduling.py` gives it the same Tue/Thu recipient-local
+window, `send_batch.py` sends it unchanged, and `build_workbook.py`'s styling constants keep
+both review workbooks looking alike. Nothing in `src/corporate/` reads or modifies
+`src/generate/email_generator.py` or `config.yaml`, so the university campaign is untouched —
+`git diff` against the university source is empty and all of its original tests still pass.
+
+It is deliberately **not** a third `"mode"` value. The corporate body has a different shape
+(team-targeted opening, researched per-company hook, immediate availability, role
+flexibility), the record schema carries ten fields the university schema has no use for, and
+branching every function in a tested, working generator on a third mode would have risked a
+live campaign to save one file.
+
+Most of the package is refusals, because the expensive failures here are silent ones:
+
+- **An address with no `verification_source` is treated as guessed** and never reaches a batch.
+  You cannot tell a found address from an invented one by looking at it, so the check is on the
+  provenance instead.
+- **A support, sales or billing inbox is rejected outright.** An internship ask in the wrong
+  queue is read as spam by someone who cannot act on it. Hiring inboxes are `acceptable`; a
+  named decision-maker on the relevant team is `preferred`; catch-alls and unnamed role
+  aliases are `review_required` for a human to decide.
+- **A record with no company-specific hook, or a team picked by keyword rather than by
+  research, is held.** An email missing its one researched sentence is a mail merge, which is
+  the thing this campaign exists not to be.
+
+Those combine into an `outreach_status` of `ready` / `hold` / `blocked`, recorded with its
+reason in the review workbook. Nothing is ever upgraded automatically, and every batch row
+starts at `send=no`.
+
+Full write-up, record schema, config reference and the five-step workflow:
+**[`docs/CORPORATE_OUTREACH.md`](docs/CORPORATE_OUTREACH.md)**. Worked fictional examples:
+`examples/sample_corporate_companies.json` and `examples/sample_corporate_batch.csv`.
+
 ## What it does
 
 1. **Scrape** — pull a faculty list plus each person's real research bio, institution, and IANA
@@ -173,6 +213,7 @@ python src/generate/email_generator.py \
 
 ```
 config.example.yaml        # background/projects/domain/resume config template
+config.corporate.example.yaml  # corporate campaign config template (sender/projects/teams)
 .env.example                # required environment variables for sending mail
 src/
   scrape/                   # example scrapers for common site patterns (WordPress REST API,
@@ -189,6 +230,13 @@ src/
   send/
     mailer_notebook.ipynb   # interactive, supervised batch sender (dry-run + send + dashboard)
     send_batch.py           # standalone unattended sender (for scheduled/cron/Task Scheduler runs)
+  corporate/                # the corporate-internship campaign (reuses classify/schedule/send)
+    company_db.py           # load, validate and deduplicate the company database
+    contact_rules.py        # may this address receive an internship enquiry at all
+    team_matcher.py         # which team inside the company is the right one
+    email_generator.py      # corporate subject line and body
+    build_workbook.py       # review workbook with the corporate columns
+    make_batches.py         # per-domain send batches, cross-batch dedup, review file
 tests/
   test_scheduling.py        # timezone/DST/window/duplicate-day unit tests (fictional data only)
   test_send_batch.py        # scheduled/due filtering + duplicate-send-prevention tests
@@ -196,13 +244,18 @@ tests/
   test_company_mode.py      # Company Mode generation, remote-evidence verification,
                              # University Mode backward-compatibility regression
   test_build_workbook.py    # review workbook's Company/Remote Status/Remote Evidence columns
+  test_corporate_mode.py    # contact rules, team matching, email structure/signature,
+                             # cross-domain and cross-batch duplicate protection
 examples/
   sample_professors.json    # a handful of fictional University Mode example records
   sample_batch.csv          # a fictional University Mode example send-batch
   sample_companies.json     # a handful of fictional Company Mode example records
   sample_company_batch.csv  # a fictional Company Mode example send-batch
+  sample_corporate_companies.json  # fictional corporate records (ready / hold / blocked)
+  sample_corporate_batch.csv       # a fictional corporate example send-batch
 docs/
   PIPELINE.md                # longer write-up of the methodology and lessons learned
+  CORPORATE_OUTREACH.md      # the corporate campaign: reuse boundary, guards, schema, usage
 ```
 
 ## Testing
@@ -217,8 +270,15 @@ right now, duplicate-send prevention across re-runs, domain-specific resume rout
 Mode email generation (salutation/subject/opening/opportunity wording, remote-evidence
 verification, missing-`company`-field/unknown-`mode` validation), the review workbook's new
 columns, and that University Mode output is byte-identical whether a record's `mode` field is
-absent or explicitly `"university"`. Everything runs against fictional sample data and never
-opens a network connection or SMTP session — no real email is ever sent by the test suite.
+absent or explicitly `"university"`.
+
+For the corporate campaign it covers the four things that would do real damage silently: an
+unsourced address or a support queue reaching a batch; a keyword guess overriding a researched
+team; the subject format, exact signature block and company possessive; and a company or
+address being emailed twice across domains or across batches.
+
+Everything runs against fictional sample data and never opens a network connection or SMTP
+session — no real email is ever sent by the test suite.
 
 ## What's *not* in this repo
 
@@ -226,6 +286,11 @@ No real scraped data, no real email addresses, no credentials, no resume, no ide
 information about who originally built this. `examples/` uses entirely fictional names. If
 you use this, your own scraped data and your own `config.yaml`/`.env` should stay local
 (both are gitignored).
+
+The same applies to the corporate campaign: `corporate_config.yaml` and the whole
+`data_corporate/` directory — the researched company database, named individuals' email
+addresses, the generated batches and the review workbook — are gitignored. Only the code, the
+`config.corporate.example.yaml` template, the docs and the fictional examples are committed.
 
 ## License
 

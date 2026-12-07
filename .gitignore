@@ -1,6 +1,11 @@
 # secrets / credentials — never commit these
 .env
 config.yaml
+corporate_config.yaml
+
+# real corporate contact records: named individuals' emails + the researched
+# company/contact database. This repo is public; personal contact data stays local.
+data_corporate/
 
 # real scraped data / real output — never commit these
 data/

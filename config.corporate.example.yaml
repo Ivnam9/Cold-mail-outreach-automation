@@ -1,0 +1,185 @@
+# Corporate internship outreach config — copy to corporate_config.yaml and fill in
+# your own details. The real corporate_config.yaml is gitignored.
+#
+# This file is SEPARATE from config.yaml (university/professor outreach). Nothing here
+# is read by src/generate/email_generator.py, and nothing in config.yaml is read by
+# src/corporate/*. The two campaigns share only the keyword-scoring helpers in
+# src/classify/domain_classifier.py, the Tue/Thu send window in src/schedule/, and the
+# sender in src/send/send_batch.py — all of which are untouched by Corporate Mode.
+#
+# Everything under `sender`, `projects` and `templates` is inserted verbatim into a
+# generated email, so write it exactly as you want a hiring manager to read it.
+#
+# The sender fields below are fictional placeholders. Replace all of them.
+
+sender:
+  name: "Jordan Rivera"
+  year: "third-year"
+  degree: "B.Tech. Aerospace Engineering"
+  institution: "Example Institute of Technology"
+  minors: "dual minors in Artificial Intelligence and Data Science and Computer Science"
+  # Optional extra credential lines, inserted only for the domains listed in
+  # `domains.<name>.credentials` below. Omit a key to drop it everywhere.
+  credentials:
+    cfa: "I am also preparing for CFA Level I (May 2027)."
+    incoming_role: "I will be joining Example Bank as a Summer Software Development Intern in 2027."
+
+# ONE common resume for every domain. Corporate Mode deliberately does not route to
+# per-domain resumes the way university mode does — the personalization lives in the
+# email body and the team match, not in a different PDF per company.
+resume: "./resumes/common_resume.pdf"
+
+# Your project / experience catalogue. Each entry needs:
+#   short  - a noun phrase usable mid-sentence in a list ("an X project")
+#   bullet - ONE complete sentence with a concrete, checkable result. This is what
+#            actually appears in the email. A number beats an adjective.
+# Only projects you really did. Never pad this list.
+projects:
+  quant_trading:
+    short: "a deep-RL algorithmic trading system"
+    bullet: >
+      I built a deep-RL algorithmic trading system on 2M+ NIFTY50 market data points
+      using DDPG and DQN, reaching a 1.8 Sharpe ratio and beating ARIMA and LSTM
+      baselines by 18% on risk-adjusted returns.
+  portfolio_opt:
+    short: "a regime-switching portfolio optimization engine"
+    bullet: >
+      I built a regime-switching portfolio optimizer that pairs a 3-state HMM
+      classifier with convex optimization in CVXPY, improving out-of-sample Sharpe
+      1.4x against a 60/40 benchmark under 5 bps transaction costs and walk-forward
+      validation with no lookahead bias.
+  ocr_llm:
+    short: "an OCR-augmented LLM pipeline"
+    bullet: >
+      I built an OCR-to-LLM pipeline on EasyOCR and Qwen2.5-32B-Instruct with
+      abstain-uncertainty routing, lifting answer accuracy 18% and cutting the
+      hallucination penalty 40%, quantized to 4-bit NF4 to fit a single 48GB GPU.
+  autograd:
+    short: "a C++ automatic differentiation framework"
+    bullet: >
+      I wrote an N-dimensional reverse-mode automatic differentiation framework from
+      scratch in C++ with Conv2D, MaxPool2D, Linear, SGD and CrossEntropyLoss plus
+      MACs/FLOPs instrumentation, exposed to Python through pybind11.
+
+# Opening / ask / closing text. The closing block is reproduced verbatim as the
+# signature — check it character by character before your first real send.
+templates:
+  intro: >
+    My name is {name}, a {year} {degree} undergraduate at {institution}, pursuing
+    {minors}.
+
+  # {company_possessive} is the company name already inflected ("Stripe's", but
+  # "Estee Advisors'" for a name ending in s); {company} and {team_label} are also
+  # available. Keep this neutral —
+  # the company-specific sentence comes from the company record's own `hook` field,
+  # not from here, so that no two emails share a personalization claim.
+  interest: >
+    I have been following {company_possessive} work in {focus}.
+
+  ask: >
+    I wanted to ask whether {company} would consider taking me on as an intern with
+    the {team_label} team. I am available to join immediately, and if you think a
+    different role or team would be a better fit for my background, I would be very
+    glad to explore that instead.
+
+  # literal block ("|") so the blank line stays a real paragraph break and the
+  # signature keeps its own line breaks exactly.
+  closing: |
+    I have attached my resume for your reference, and my LinkedIn profile is below. Thank you for your time and consideration — I look forward to hearing from you.
+
+    Warm regards,
+    {name}
+    {degree}, {institution}
+    {minor_line}
+    {institution_short} Email: {institution_email}
+    Email: {personal_email}
+    Phone: {phone}
+    LinkedIn: {linkedin}
+
+# Signature field values, substituted into `templates.closing` above.
+signature:
+  minor_line: "Dual Minor in Data Science and Computer Science"
+  institution_short: "Example Institute"
+  institution_email: "jordan.rivera@example.edu"
+  personal_email: "jordan.rivera@example.com"
+  phone: "+1-555-010-0100"
+  linkedin: "https://www.linkedin.com/in/example-profile/"
+
+# The three corporate domains. A company record's `domain` must be one of these keys.
+#
+#   credentials  - which `sender.credentials` keys get appended for this domain.
+#   teams        - the team catalogue. Team selection works one of two ways:
+#                   1. the company record sets "team": "<team id>" explicitly (what
+#                      research-backed records do — a human read the company's site
+#                      and chose), or
+#                   2. no "team" field, and src/corporate/team_matcher.py scores the
+#                      company's own description/category text against each team's
+#                      `keywords` (the same substring scoring as the university
+#                      classifier, reused from src/classify/domain_classifier.py).
+#                  Option 1 always wins. Option 2 exists so a 400-company database
+#                  has a sane default without being hand-annotated end to end.
+#   Each team entry:
+#     label   - goes straight into the subject line: "Internship Opportunities |
+#               {label} | Example Institute". Keep it short and recognizable.
+#     keywords- substrings matched against the company description (fallback routing).
+#     pitch   - ordered `projects` ids. The first 2-3 are quoted in the email, so put
+#               the most relevant one first for THIS team.
+#     angle   - one sentence saying why this background suits this kind of team. Written
+#               once per team, not per company, and always paired with the company's
+#               own `hook` so the email never reads as a pure template.
+domains:
+
+  Fintech:
+    credentials: [incoming_role]
+    teams:
+      - id: data_ml
+        label: "AI/ML & Data Science"
+        keywords: ["machine learning", "data science", "ai", "models", "recommendation"]
+        pitch: [ocr_llm, quant_trading, autograd]
+        angle: >
+          My background is applied ML with an emphasis on shipping models that hold up
+          under real latency and cost constraints rather than only on benchmarks.
+      - id: swe_platform
+        label: "Software Engineering & Platform"
+        keywords: ["payments", "infrastructure", "api", "platform", "backend"]
+        pitch: [autograd, quant_trading]
+        angle: >
+          I am comfortable in C++ and Python on performance-sensitive systems code, which
+          is the part of payments and platform engineering I would most like to learn in
+          production.
+
+  Finance:
+    credentials: [cfa, incoming_role]
+    teams:
+      - id: quant_research
+        label: "Quantitative Research"
+        keywords: ["quantitative", "systematic", "trading", "hedge fund", "alpha"]
+        pitch: [quant_trading, portfolio_opt]
+        angle: >
+          Every quantitative project I have run has been evaluated the way a desk would
+          evaluate it: out-of-sample, after costs, against a named benchmark.
+      - id: investment_research
+        label: "Investment Research"
+        keywords: ["research", "equity", "coverage", "valuation", "asset management"]
+        pitch: [portfolio_opt, quant_trading]
+        angle: >
+          I work from primary data to a defensible number, and I am building the
+          accounting and valuation fundamentals formally alongside the modelling.
+
+  AI_ML:
+    credentials: [incoming_role]
+    teams:
+      - id: cv_perception
+        label: "Computer Vision & Perception"
+        keywords: ["computer vision", "perception", "detection", "slam", "camera"]
+        pitch: [ocr_llm, autograd]
+        angle: >
+          I have shipped a perception stack on real hardware under a hard real-time
+          budget, not just trained models offline.
+      - id: llm_agents
+        label: "LLM & AI Agents"
+        keywords: ["llm", "language model", "agents", "generative", "rag"]
+        pitch: [ocr_llm, autograd]
+        angle: >
+          I am most interested in the engineering around LLMs — quantization, routing,
+          and knowing when a model should decline to answer.
