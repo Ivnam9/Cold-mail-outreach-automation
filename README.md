@@ -54,9 +54,9 @@ The two modes above are both *research* outreach. `src/corporate/` is a separate
 inside a company rather than to a person about their own published work.
 
 It reuses this repo's infrastructure rather than forking it: `domain_classifier.score_bio()`
-does its fallback team matching, `scheduling.py` gives it the same Tue/Thu recipient-local
-window, `send_batch.py` sends it unchanged, and `build_workbook.py`'s styling constants keep
-both review workbooks looking alike. Nothing in `src/corporate/` reads or modifies
+does its fallback team matching, `scheduling.py` resolves and validates its timezones,
+`send_batch.py` supplies the SMTP and sent-log code its own sender calls, and
+`build_workbook.py`'s styling constants keep both review workbooks looking alike. Nothing in `src/corporate/` reads or modifies
 `src/generate/email_generator.py` or `config.yaml`, so the university campaign is untouched —
 `git diff` against the university source is empty and all of its original tests still pass.
 
@@ -65,6 +65,13 @@ It is deliberately **not** a third `"mode"` value. The corporate body has a diff
 flexibility), the record schema carries ten fields the university schema has no use for, and
 branching every function in a tested, working generator on a third mode would have risked a
 live campaign to save one file.
+
+It also sends on its own schedule: **Tue/Wed/Thu 07:30–09:30 in the recipient's local time**,
+set by `send_window` in `corporate_config.yaml`. The university campaign keeps its narrower
+Tuesday/Thursday window and no corporate config can widen it — that is what
+`src/corporate/send_batch.py` is for, and a test asserts the two campaigns still disagree
+about Wednesday. A wider window is more chances to catch a timezone's morning, not more mail:
+the per-batch `sent_log_` is what guarantees one email per address.
 
 Most of the package is refusals, because the expensive failures here are silent ones:
 
@@ -235,8 +242,10 @@ src/
     contact_rules.py        # may this address receive an internship enquiry at all
     team_matcher.py         # which team inside the company is the right one
     email_generator.py      # corporate subject line and body
+    scheduling.py           # configurable send window (default Tue/Wed/Thu 7:30-9:30 local)
     build_workbook.py       # review workbook with the corporate columns
     make_batches.py         # per-domain send batches, cross-batch dedup, review file
+    send_batch.py           # corporate sender: university SMTP code + the corporate window
 tests/
   test_scheduling.py        # timezone/DST/window/duplicate-day unit tests (fictional data only)
   test_send_batch.py        # scheduled/due filtering + duplicate-send-prevention tests
@@ -246,6 +255,8 @@ tests/
   test_build_workbook.py    # review workbook's Company/Remote Status/Remote Evidence columns
   test_corporate_mode.py    # contact rules, team matching, email structure/signature,
                              # cross-domain and cross-batch duplicate protection
+  test_corporate_scheduling.py  # corporate send window: day/time parsing, Wednesday now
+                             # sends, queue filtering, university window still Tue/Thu only
 examples/
   sample_professors.json    # a handful of fictional University Mode example records
   sample_batch.csv          # a fictional University Mode example send-batch
@@ -276,6 +287,12 @@ For the corporate campaign it covers the four things that would do real damage s
 unsourced address or a support queue reaching a batch; a keyword guess overriding a researched
 team; the subject format, exact signature block and company possessive; and a company or
 address being emailed twice across domains or across batches.
+
+It also covers the corporate send window from both sides: that Wednesday mornings now send and
+Monday, Friday and the weekend do not, that a typo'd day name raises instead of silently
+shrinking the week, that a row with a missing or unreadable timezone is held rather than sent
+on a guess — and that the university window is still Tuesday/Thursday only, so widening one
+campaign cannot quietly widen the other.
 
 Everything runs against fictional sample data and never opens a network connection or SMTP
 session — no real email is ever sent by the test suite.

@@ -18,8 +18,8 @@ Reused unchanged — not forked, not copied:
 | Module | What it gives the corporate campaign |
 |---|---|
 | `src/classify/domain_classifier.py` | `score_bio()` does the keyword scoring behind fallback team matching |
-| `src/schedule/scheduling.py` | the same Tue/Thu 07:30–09:30 recipient-local send window |
-| `src/send/send_batch.py` | SMTP, resume attachment, per-batch sent-log, duplicate protection |
+| `src/schedule/scheduling.py` | `resolve_zone()` — timezone lookup and validation, so both campaigns read a `timezone` column identically |
+| `src/send/send_batch.py` | `build_message`, `load_already_sent`, `log_send`, `require_env` — SMTP, resume attachment, per-batch sent-log |
 | `src/export/build_workbook.py` | header fill, font and wrap styling, so both workbooks look alike |
 
 New, in `src/corporate/`:
@@ -30,6 +30,8 @@ New, in `src/corporate/`:
 | `contact_rules.py` | may this address receive an internship enquiry at all |
 | `team_matcher.py` | which team inside the company is the right one |
 | `email_generator.py` | corporate subject line and body |
+| `scheduling.py` | the configurable send window (see below) |
+| `send_batch.py` | the corporate send entry point — reuses the mailer above, applies the corporate window |
 | `build_workbook.py` | review workbook with the corporate columns |
 | `make_batches.py` | per-domain send batches, cross-batch dedup, plain-text review file |
 
@@ -171,16 +173,60 @@ python -m corporate.make_batches \
 ```
 
 ```bash
-# 5. Read the .txt, approve rows by hand in the CSV, then send with the EXISTING mailer.
-python src/send/send_batch.py --batch data_corporate/batch_17_corporate_fintech.csv
+# 5. Read the .txt, approve rows by hand in the CSV, then send.
+python src/corporate/send_batch.py --batch data_corporate/batch_17_corporate_fintech.csv
 ```
 
-Run these from `src/` (or with `PYTHONPATH=src`). Step 5 runs from the repo root and uses
-the unmodified university mailer — each domain gets its own `sent_log_`, so the three
-batches cannot double-send each other.
+Run steps 1–4 from `src/` (or with `PYTHONPATH=src`). Step 5 runs from the repo root.
+Each domain gets its own `sent_log_`, so the three batches cannot double-send each other.
+
+Add `--dry-run` to step 5 to see exactly what would go out, and what is being held and
+why, without opening an SMTP connection.
 
 `--approve-ready` flips `send=yes` on `ready` rows in one go. It is opt-in, and reading the
 review file first is the whole point of having one.
+
+## The send window
+
+Corporate mail goes out on **Tuesday, Wednesday and Thursday, 07:30–09:30 in the
+recipient's own local time**. The university campaign keeps its narrower Tuesday/Thursday
+window, hard-coded in `src/schedule/scheduling.py`, and nothing in the corporate config
+can change it.
+
+Set it in `corporate_config.yaml`:
+
+```yaml
+send_window:
+  days: [tue, wed, thu]     # any of mon tue wed thu fri sat sun
+  start: "07:30"            # earliest local send time
+  end: "09:30"              # latest local send time
+```
+
+Omit the block and you get that default. An unknown day name raises rather than being
+dropped, so a typo'd `thrusday` fails on the spot instead of silently removing a third of
+the week's sending.
+
+Two things follow from the window being evaluated at send time, in the recipient's zone:
+
+- **A wider window is more chances, not more mail.** Each address is still contacted
+  exactly once — the `sent_log_` is what prevents a second email, not the calendar. Adding
+  Wednesday means a row whose morning was missed on Tuesday goes out a day sooner instead
+  of waiting for Thursday.
+- **One run does not drain the batch.** A run sends only what is due at that moment, so
+  `America/New_York` rows and `Asia/Kolkata` rows become due about ten and a half hours
+  apart. Run the sender a few times across the morning, or from cron, and it picks up each
+  zone as it opens. Rows that are not due are reported as held, never logged, and are
+  queued again on the next run.
+
+With nothing due, the sender prints the next opening per timezone, so `Queued: 0` can be
+told apart from a fault.
+
+Why a second entry point rather than a flag on the shared mailer: `src/send/send_batch.py`
+is what puts mail in front of professors, and its Tuesday/Thursday behaviour is asserted by
+its own tests. A flag on it would mean every corporate run carried the power to retime the
+university campaign. `src/corporate/send_batch.py` costs one file and removes that
+possibility — it imports the SMTP, logging and environment code from the university mailer
+unchanged, so a fix there still applies to both.
 
 ## Company record schema
 

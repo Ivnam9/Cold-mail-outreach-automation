@@ -4,8 +4,10 @@
 # This file is SEPARATE from config.yaml (university/professor outreach). Nothing here
 # is read by src/generate/email_generator.py, and nothing in config.yaml is read by
 # src/corporate/*. The two campaigns share only the keyword-scoring helpers in
-# src/classify/domain_classifier.py, the Tue/Thu send window in src/schedule/, and the
-# sender in src/send/send_batch.py — all of which are untouched by Corporate Mode.
+# src/classify/domain_classifier.py, the timezone resolver in src/schedule/, and the
+# SMTP sender in src/send/send_batch.py — all of which are untouched by Corporate
+# Mode. Corporate Mode has its own send window (see `send_window` below) and its own
+# entry point, src/corporate/send_batch.py.
 #
 # Everything under `sender`, `projects` and `templates` is inserted verbatim into a
 # generated email, so write it exactly as you want a hiring manager to read it.
@@ -28,6 +30,21 @@ sender:
 # per-domain resumes the way university mode does — the personalization lives in the
 # email body and the team match, not in a different PDF per company.
 resume: "./resumes/common_resume.pdf"
+
+# When corporate mail may go out, in the RECIPIENT's local time. Read only by
+# src/corporate/send_batch.py. The university campaign has its own hard-coded Tue/Thu
+# window in src/schedule/scheduling.py, which this cannot change.
+#
+# days   any of mon tue wed thu fri sat sun, in any order
+# start  earliest local send time, 24-hour "HH:MM"
+# end    latest local send time
+#
+# Omit the whole block to accept the default, Tue/Wed/Thu 07:30-09:30. Weekday mornings
+# are the point: avoid weekends, and avoid Monday, when an unread inbox is deepest.
+send_window:
+  days: [tue, wed, thu]
+  start: "07:30"
+  end: "09:30"
 
 # Your project / experience catalogue. Each entry needs:
 #   short  - a noun phrase usable mid-sentence in a list ("an X project")
